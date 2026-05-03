@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vera Bot - Magicpin AI Challenge</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+        body { background:linear-gradient(135deg,#667eea,#764ba2); min-height:100vh; display:flex; justify-content:center; align-items:center; padding:20px; }
+        .container { background:white; border-radius:20px; box-shadow:0 20px 60px rgba(0,0,0,0.3); width:100%; max-width:600px; overflow:hidden; }
+        .header { background:linear-gradient(135deg,#4f46e5,#7c3aed); color:white; padding:30px; text-align:center; }
+        .header h1 { font-size:28px; margin-bottom:5px; }
+        .header p { opacity:.9; font-size:14px; }
+        .status-badge { display:inline-block; background:#10b981; color:white; padding:5px 15px; border-radius:20px; font-size:12px; margin-top:10px; }
+        .content { padding:30px; }
+        .test-section { margin-bottom:25px; }
+        .test-section h3 { color:#1f2937; margin-bottom:15px; font-size:16px; }
+        .btn { background:linear-gradient(135deg,#4f46e5,#7c3aed); color:white; border:none; padding:12px 25px; border-radius:10px; cursor:pointer; font-size:14px; font-weight:600; width:100%; }
+        .btn:hover { opacity:.9; }
+        .response-box { background:#f3f4f6; border-radius:10px; padding:15px; margin-top:15px; min-height:80px; max-height:300px; overflow-y:auto; font-family:'Courier New',monospace; font-size:13px; white-space:pre-wrap; word-wrap:break-word; }
+        .response-box.error { background:#fef2f2; color:#dc2626; }
+        .response-box.success { background:#ecfdf5; color:#059669; }
+        .info-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:15px; margin-bottom:20px; }
+        .info-item { background:#f9fafb; padding:15px; border-radius:10px; }
+        .info-item label { display:block; color:#6b7280; font-size:12px; margin-bottom:5px; }
+        .info-item span { color:#1f2937; font-weight:600; font-size:14px; }
+        .footer { background:#f9fafb; padding:20px; text-align:center; font-size:12px; color:#6b7280; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🤖 Vera Bot</h1>
+        <p>Magicpin AI Challenge - Merchant Assistant</p>
+        <span class="status-badge" id="status">Checking...</span>
+    </div>
+    <div class="content">
+        <div class="info-grid">
+            <div class="info-item"><label>API Model</label><span>GPT-4o</span></div>
+            <div class="info-item"><label>Provider</label><span>OpenRouter</span></div>
+        </div>
+        <div class="test-section">
+            <h3>📋 Health Check</h3>
+            <button class="btn" onclick="testEndpoint('/v1/healthz','health-response')">GET /v1/healthz</button>
+            <div class="response-box" id="health-response">Click to test...</div>
+        </div>
+        <div class="test-section">
+            <h3>📋 Bot Metadata</h3>
+            <button class="btn" onclick="testEndpoint('/v1/metadata','metadata-response')">GET /v1/metadata</button>
+            <div class="response-box" id="metadata-response">Click to test...</div>
+        </div>
+    </div>
+    <div class="footer">Powered by OpenRouter GPT-4o | Magicpin AI Challenge 2026</div>
+</div>
+<script>
+    // Uses RELATIVE URLs — works on Railway, Render, localhost — anywhere
+    async function testEndpoint(path, boxId) {
+        const box = document.getElementById(boxId);
+        box.textContent = 'Loading...';
+        box.className = 'response-box';
+        try {
+            const res = await fetch(path);
+            const data = await res.json();
+            box.textContent = JSON.stringify(data, null, 2);
+            box.className = res.ok ? 'response-box success' : 'response-box error';
+        } catch(e) {
+            box.textContent = 'Error: ' + e.message;
+            box.className = 'response-box error';
+        }
+    }
+    // Auto health check on load
+    window.addEventListener('load', async () => {
+        try {
+            const r = await fetch('/v1/healthz');
+            const d = await r.json();
+            document.getElementById('status').textContent = d.status === 'ok' ? '✅ Online' : '⚠️ Issue';
+        } catch { document.getElementById('status').textContent = '❌ Offline'; }
+    });
+</script>
+</body>
+</html>
